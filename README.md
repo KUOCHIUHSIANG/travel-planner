@@ -22,12 +22,14 @@
 
 ## 🚀 本機啟動
 
-1. 在專案根目錄建立 `.env.local`，填入自己 Supabase 專案的值（**不要 commit**）：
+1. 把環境變數範本複製成 `.env.local`，再照檔案裡的註解到各服務後台把值填上：
 
    ```bash
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   cp .env.example .env.local
    ```
+
+   - `.env.local` 不會進 git；**金鑰不要貼到聊天、Email 或筆記軟體**。
+   - 金鑰弄丟了也沒關係：回各服務後台就能再複製或重新建立（取得位置都寫在 `.env.example` 的註解裡）。
 
 2. 安裝並啟動：
 
@@ -93,8 +95,8 @@
 | Supabase | 主帳號 Gmail（以 GitHub 登入） | Dashboard、`npx --yes supabase` CLI | ✅ 2026-11-16 已確認帳號 |
 | Notion | Notion 用 Gmail | Claude Code 使用者層級的 MCP（`https://mcp.notion.com/mcp`） | ✅ 2026-11-16 已確認帳號 |
 | Vercel | 主帳號 Gmail | Vercel 網頁 Import GitHub repo | ⏳ 尚未部署（5-5） |
-| Google AI Studio（Gemini） | 主帳號 Gmail | 金鑰放 `.env.local`，僅伺服器端使用 | ⏳ 尚未申請（4-3b-5） |
-| Unsplash | 主帳號 Gmail | 金鑰放 `.env.local`，僅伺服器端使用 | ⏳ 尚未申請（4-3b-5） |
+| Google AI Studio（Gemini） | 主帳號 Gmail | 金鑰放 `.env.local`（`GEMINI_API_KEY`），僅伺服器端使用；免費額度、不綁卡 | ✅ 2026-11-30 已申請 |
+| Unsplash | 主帳號 Gmail | 金鑰放 `.env.local`（`UNSPLASH_ACCESS_KEY`），僅伺服器端使用；Demo 模式 50 次／小時 | ✅ 2026-11-30 已申請 |
 | Google Cloud（Maps，需綁卡） | 主帳號 Gmail | 前端金鑰限制 referrer，距離計算走後端 | ⏳ 尚未申請（4-8-2） |
 | claude.ai connectors | ⚠️ 公司帳號 | — | ❌ 本專案不用 |
 
