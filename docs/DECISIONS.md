@@ -138,6 +138,9 @@
   - **跨語言關鍵字（翻譯層重用 Gemini）**：Unsplash 搜尋以英文 metadata 為主，中/韓文查詢效果差。故人工封面關鍵字若非英文，後端**重用 Gemini** 正規化為英文羅馬拼音（可一併回傳 zh/ko/en），再查 Unsplash——**不額外申請翻譯 API**（避開 Google Cloud Translation 需計費的負擔）。因此 Gemini key 申請順序**提前**至封面功能之前（採方案 B）。（地區通用化後改為回傳 zh/en，韓國地區才另外回傳 ko，見 ADR-0010。）
   - **額度**：Unsplash 免費 Demo 約 50 次/小時（以官方後台為準），每次生成/重生成算一次；若觸發翻譯亦各算一次 Gemini 呼叫。UI 須防呆並在達限時提示。
   - **AI 模型**：使用 **Google Gemini API**（免費額度），要求以結構化 JSON 回傳（標題、天數、每日景點、代表英文關鍵字）。
+  - **SDK 與呼叫方式**（2026-11-30 補充，4-3b-7）：採 Google 官方 **`@google/genai`**（舊套件 `@google/generative-ai` 已於 2025-11-30 棄用，但 npm 上未標示，照舊教學容易裝錯）；呼叫採官方入門文件主推的 **Interactions API**（`ai.interactions.create({ model, input })`，結構化輸出用 `response_format`），不用舊的 `generateContent`。SDK 會自動讀取 `GEMINI_API_KEY`。伺服器端呼叫 Gemini 的檔案要 `import 'server-only'`，防止被前端引用而外洩金鑰。
+  - **模型可用性**（2026-11-30、12-01 實測，免費方案）：可用狀況**每天都在變**。`gemini-2.5-flash` 已不開放新使用者（404）；`gemini-4-neon`／`argon`／`carbon` 免費額度為 0（429）；`gemini-4-hydrogen`、`gemini-3.8-flash`、`gemini-3.5-flash` 時好時壞（503 需求過高）；`gemini-3.5-flash-lite` 兩天都可用（約 3 秒）。實作時需**依序嘗試多個模型**，失敗要顯示友善訊息。
+  - **SDK 預設會自動重試**：遇到 408／409／429／5XX 最多重試 4 次、總等待約 30 秒，使用者會覺得「卡住」。呼叫時可用第二個參數 `{ retries: { strategy: 'none' } }` 關掉，失敗約 0.2 秒就回報，改由程式自己換下一個模型。
   - **架構**：前端 Modal → 後端 **Route Handler `POST /api/trips/generate`** 統一處理生成、取圖、寫入；**API 金鑰只在伺服器端**（環境變數不加 `NEXT_PUBLIC_`），杜絕外洩。
   - **封面圖**：以 AI 回傳的英文關鍵字呼叫 **Unsplash API**，將圖片 URL 定值存入 `trips.cover_url`。
   - **寫入**：以 Supabase 伺服器端實例寫入 `trips` + `destinations`，`user_id` 綁當前登入者、受 RLS 保護；完成後導向 `/trips/[id]`。
